@@ -66,3 +66,12 @@ test('links and typed values', () => {
 	assert.deepEqual(Object.keys(fair.problems({ ...form, game: 'dice', target: '100.5' })), ['target'])
 	assert.deepEqual(fair.problems({ ...form, game: 'dice', target: '' }), {})
 })
+
+test('the code shown on each game page is the code in ProvablyFair.java', () => {
+	const flat = (s: string) => s.replace(/\s+/g, ' ')
+	const java = flat(readFileSync(new URL('../java/ProvablyFair.java', import.meta.url), 'utf8'))
+	for (const game of fair.games) {
+		const page = readFileSync(new URL(`../games/${game}.md`, import.meta.url), 'utf8')
+		for (const part of page.match(/```java\n([^]*?)```/)![1]!.split(/(?<=^})\n/m)) assert.ok(java.includes(flat(part).trim()), `${game}: ${part}`)
+	}
+})
