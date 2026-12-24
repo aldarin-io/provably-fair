@@ -14,13 +14,15 @@ import java.util.regex.Pattern;
  * a change here breaks both, and every past bet.
  *
  * <p>Roll rules from github.com/roatpkz/rsps-provably-fair, Copyright (c) 2025 Roat Pkz, MIT License.
- * {@link #percentile} is ours, in the same style.
+ * {@link #percentile} and {@link #crashPoint} are ours, in the same style.
  */
 public final class ProvablyFair {
 
     public static final int MINES_TILES = 25;
     public static final int PLINKO_MAX_ROWS = 16;
     public static final int SHOE_CARDS = 8 * 52;
+    /** The highest crash point in hundredths: 1000.00x. */
+    public static final int CRASH_MAX = 100_000;
 
     private static final int MAX_CLIENT_SEED_BYTES = 128;
     /** What JavaScript's trim() removes, which is how the website's checker cleans a seed. */
@@ -106,6 +108,16 @@ public final class ProvablyFair {
             shoe[swap] = card;
         }
         return shoe;
+    }
+
+    /**
+     * Where a Crash round ends, in hundredths (100 is 1.00x). The round reaches x with a chance of 98 / x percent, so
+     * every cash-out point returns 98%.
+     */
+    public static int crashPoint(final String client, final String server, final long nonce) {
+        final long range = 1L << 52;
+        final long hash = firstLong(client + ':' + server + ':' + nonce) >>> 12;
+        return (int) Math.max(100L, Math.min(CRASH_MAX, 98L * range / (range - hash)));
     }
 
     /** 1 to 500: 1 is the black flower, 2 the white one. */

@@ -19,6 +19,7 @@ public final class Check {
                 case "mines" -> join(Arrays.stream(ProvablyFair.mines(f[1], f[2], Long.parseLong(f[3]), Integer.parseInt(f[4]))).sorted().toArray());
                 case "plinko" -> "" + ProvablyFair.plinkoPath(f[1], f[2], Long.parseLong(f[3]), Integer.parseInt(f[4]));
                 case "blackjack" -> join(ProvablyFair.blackjackShoe(f[1], f[2], Long.parseLong(f[3])));
+                case "crash" -> "" + ProvablyFair.crashPoint(f[1], f[2], Long.parseLong(f[3]));
                 case "flower" -> flower(ProvablyFair.flowerRoll(f[1], f[2], f[3], Long.parseLong(f[4])));
                 case "playerdice" -> "" + ProvablyFair.percentile(f[1], f[2], f[3], Long.parseLong(f[4]));
                 default -> throw new IllegalStateException("Unknown game " + f[0]);

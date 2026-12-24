@@ -14,10 +14,11 @@ test('every listed result comes out the same', async () => {
 	for (const [c, s, n, count, want] of of('mines')) checked++, assert.deepEqual((await fair.mines(c!, s!, +n!, +count!)).toSorted((a, b) => a - b), numbers(want!).toSorted((a, b) => a - b))
 	for (const [c, s, n, count, want] of of('plinko')) checked++, assert.equal((await fair.plinko(c!, s!, +n!, +count!)).reduce((sum, right, row) => sum + (right ? 2 ** row : 0), 0), +want!)
 	for (const [c, s, n, want] of of('blackjack')) checked++, assert.deepEqual(await fair.shoe(c!, s!, +n!), numbers(want!))
+	for (const [c, s, n, want] of of('crash')) checked++, assert.equal(await fair.crash(c!, s!, +n!), +want!)
 	for (const [a, b, s, i, want] of of('flower')) checked++, assert.equal(await fair.flower(a!, b!, s!, +i!), want!.toLowerCase())
 	for (const [a, b, s, i, want] of of('playerdice')) checked++, assert.equal(await fair.playerDie(a!, b!, s!, +i!), +want!)
 	assert.equal(checked, rows.length)
-	assert.equal(checked, 522)
+	assert.equal(checked, 562)
 })
 
 test('flower hands', () => {

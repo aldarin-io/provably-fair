@@ -5,7 +5,7 @@
 // Works out every provably fair roll again, the same way the game does it (ProvablyFair.java in the game server).
 // tests/provably-fair.test.ts holds both to one list of results.
 
-export const games = ['dice', 'mines', 'plinko', 'blackjack', 'flowerpoker', 'playerdice'] as const
+export const games = ['dice', 'mines', 'plinko', 'blackjack', 'crash', 'flowerpoker', 'playerdice'] as const
 export type Game = typeof games[number]
 export const risks = ['LOW', 'MEDIUM', 'HIGH'] as const
 export type Risk = typeof risks[number]
@@ -51,6 +51,13 @@ export async function shoe(client: string, server: string, nonce: number) {
 		cards[swap] = card
 	}
 	return cards
+}
+
+/** Where the round ended, in hundredths: 100 (1.00x, at once) to 100000 (1000.00x). */
+export async function crash(client: string, server: string, nonce: number) {
+	const hash = (await sha256(`${client}:${server}:${nonce}`)).getBigUint64(0) >> 12n
+	const point = (98n << 52n) / ((1n << 52n) - hash)
+	return Math.max(100, Math.min(100_000, Number(point)))
 }
 
 const common: Flower[] = ['red', 'blue', 'yellow', 'purple', 'orange', 'mixed', 'assorted']
@@ -170,6 +177,7 @@ export async function check(f: Form) {
 			return { ...base, game: f.game, path, slot: path.filter(Boolean).length, pays: plinkoPayouts(path.length, f.risk as Risk) }
 		}
 		case 'blackjack': return { ...base, game: f.game, cards: await shoe(client, server, nonce) }
+		case 'crash': return { ...base, game: f.game, point: await crash(client, server, nonce) }
 		case 'flowerpoker': return { ...base, game: f.game, played: await flowerMatch(one, two, server) }
 		case 'playerdice': {
 			if (f.mode === 'duel') return { ...base, game: f.game, rounds: await diceDuel(one, two, server) }
